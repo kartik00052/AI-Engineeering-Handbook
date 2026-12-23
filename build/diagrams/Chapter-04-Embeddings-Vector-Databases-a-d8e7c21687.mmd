@@ -1,0 +1,7 @@
+flowchart LR
+    T[Text/Code Chunk] --> M[Embedding Model]
+    M --> V["Vector [0.12, -0.8, ...]"]
+    Q[Query] --> MQ[Embed Query]
+    MQ --> S[Similarity Search]
+    V --> S
+    S --> K[Top-K Chunks]

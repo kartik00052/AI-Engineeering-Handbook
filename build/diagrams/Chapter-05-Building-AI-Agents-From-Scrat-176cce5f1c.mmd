@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant M as Model
+    participant R as Runtime
+    participant T as Tool
+    M->>R: tool_call(name,args)
+    R->>R: validate schema + policy
+    R->>T: execute(args)
+    T-->>R: result/error
+    R-->>M: tool_result

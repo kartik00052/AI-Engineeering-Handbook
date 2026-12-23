@@ -1,0 +1,12 @@
+flowchart TD
+    R[Repo] --> F[Filter files]
+    F --> A[AST parse]
+    A --> C[Symbol chunks + metadata]
+    C --> L[Lexical index/BM25]
+    C --> V[Vector index]
+    Q[Task/Question] --> H[Hybrid retrieval]
+    L --> H
+    V --> H
+    H --> K[Top code chunks file:line]
+    K --> M[LLM/Agent]
+    M -->|needs more| Q

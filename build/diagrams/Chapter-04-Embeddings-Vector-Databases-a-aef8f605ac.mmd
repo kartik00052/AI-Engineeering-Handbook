@@ -1,0 +1,4 @@
+flowchart LR
+    Q[Query] --> R1[Retriever Top-50]
+    R1 --> R2[Cross-Encoder Rerank]
+    R2 --> R3[Top-5 to LLM]

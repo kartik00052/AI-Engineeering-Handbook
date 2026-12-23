@@ -1,0 +1,5 @@
+flowchart TB
+    Q[Query] --> D[Dense Encoder]
+    Q --> S[Sparse/BM25 Terms]
+    D --> DR[Semantic matches]
+    S --> SR[Keyword/symbol matches]

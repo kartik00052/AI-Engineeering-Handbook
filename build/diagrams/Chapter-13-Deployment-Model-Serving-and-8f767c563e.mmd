@@ -1,0 +1,11 @@
+flowchart LR
+    LB[Load Balancer] --> A1[API 1]
+    LB --> A2[API 2]
+    A1 --> Q[(Queue)]
+    A2 --> Q
+    Q --> W1[Worker 1]
+    Q --> W2[Worker 2]
+    A1 --> M[Model Endpoint Pool]
+    A2 --> M
+    M --> G1[GPU/Model Node 1]
+    M --> G2[GPU/Model Node 2]

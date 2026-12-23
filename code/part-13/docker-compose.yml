@@ -1,0 +1,27 @@
+﻿services:
+  api:
+    build: .
+    env_file: .env
+    ports: ["8000:8000"]
+    depends_on: [postgres, redis, ollama]
+  worker:
+    build: .
+    command: celery -A app.worker worker --loglevel=info
+    env_file: .env
+    depends_on: [postgres, redis]
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    volumes: [pgdata:/var/lib/postgresql/data]
+  redis:
+    image: redis:7
+  ollama:
+    image: ollama/ollama
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+volumes:
+  pgdata: {}
+  ollama: {}

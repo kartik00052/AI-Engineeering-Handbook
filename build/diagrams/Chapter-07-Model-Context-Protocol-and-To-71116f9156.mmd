@@ -1,0 +1,9 @@
+flowchart LR
+    U[User] --> H[Host App\nClaude Code/Codex/Gemini CLI/OpenCode/Custom]
+    H --> C[MCP Client]
+    C -->|JSON-RPC| S1[MCP Server: GitHub]
+    C -->|JSON-RPC| S2[MCP Server: Postgres]
+    C -->|JSON-RPC| S3[MCP Server: Files/Docs]
+    S1 --> X1[External API]
+    S2 --> X2[(Database)]
+    S3 --> X3[Local/Remote Data]

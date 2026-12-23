@@ -1,0 +1,8 @@
+flowchart TD
+    G[Goal] --> S[State/Context]
+    S --> M[Model decision]
+    M -->|tool_call| V[Validate args/permissions]
+    V --> T[Execute tool]
+    T --> O[Observation]
+    O --> S
+    M -->|final| D[Done]

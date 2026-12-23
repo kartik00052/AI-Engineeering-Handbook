@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph CLI[packages/cli]
+      IN[Input/Commands]
+      HIST[History]
+      RENDER[Render/Theme]
+    end
+    subgraph CORE[packages/core]
+      PROMPT[Prompt Builder]
+      API[Gemini API Client]
+      TOOLS[Tool Registry/Execution]
+      STATE[Session/State]
+      MEM[GEMINI.md Memory Discovery]
+      POL[Policy/Confirmation]
+    end
+    IN --> PROMPT
+    HIST --> PROMPT
+    MEM --> PROMPT
+    PROMPT --> API
+    API -->|tool call| TOOLS
+    TOOLS --> POL
+    POL -->|approved| TOOLS
+    TOOLS --> API
+    API --> RENDER

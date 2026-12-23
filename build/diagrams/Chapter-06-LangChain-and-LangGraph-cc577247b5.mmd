@@ -1,0 +1,9 @@
+flowchart TD
+    S[START] --> SUP[Supervisor]
+    SUP -->|Send| A[Agent: tests]
+    SUP -->|Send| B[Agent: lint]
+    SUP -->|Send| C[Agent: docs]
+    A --> J[Join]
+    B --> J
+    C --> J
+    J --> SUP

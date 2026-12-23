@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant U as User
+    participant API as FastAPI
+    participant Q as Queue/Redis
+    participant W as Worker
+    participant DB as Postgres
+    U->>API: POST /jobs (start agent task)
+    API->>DB: create job=queued
+    API->>Q: enqueue job_id
+    API-->>U: 202 + job_id
+    W->>Q: consume job
+    W->>DB: status=running
+    W->>W: run tools/LLM/tests
+    W->>DB: status=done + result
+    U->>API: GET /jobs/{id} (or SSE/WS)
+    API-->>U: status/result/events

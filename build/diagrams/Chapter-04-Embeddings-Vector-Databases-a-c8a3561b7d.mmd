@@ -1,0 +1,5 @@
+flowchart LR
+    Q[Eval Queries] --> RET[Retriever]
+    RET --> M[Metrics]
+    GOLD[Relevant IDs] --> M
+    M --> D[Ship/Reject change]

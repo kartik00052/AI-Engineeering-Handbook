@@ -1,0 +1,5 @@
+flowchart LR
+    T[Template v3] + V[Variables] + S[Schema/Tools] --> R[Rendered Prompt]
+    R --> M[Model] --> O[Output]
+    O --> E[Eval/Logs]
+    E --> T

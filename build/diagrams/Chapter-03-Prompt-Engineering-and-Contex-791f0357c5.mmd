@@ -1,0 +1,8 @@
+flowchart LR
+    Q[User task] --> R[Retrieve/search]
+    Q --> H[Session history]
+    Q --> M[Memory/rules]
+    R --> Rank[Rank + dedupe + budget]
+    H --> Rank
+    M --> Rank
+    Rank --> Prompt[Final model context]

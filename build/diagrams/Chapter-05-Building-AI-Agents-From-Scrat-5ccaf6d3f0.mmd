@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> PLAN
+    PLAN --> SELECT_TOOL
+    SELECT_TOOL --> ACT
+    ACT --> OBSERVE
+    OBSERVE --> SELECT_TOOL
+    OBSERVE --> REFLECT
+    REFLECT --> SELECT_TOOL
+    REFLECT --> DONE
+    ACT --> FAILED: fatal error
+    SELECT_TOOL --> FAILED: max steps
+    DONE --> [*]

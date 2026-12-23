@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant U as User
+    participant UI as CLI/IDE
+    participant RT as Agent Runtime
+    participant CX as Context Builder
+    participant LLM as LLM
+    participant P as Policy/Sandbox
+    participant TL as Tools
+    U->>UI: "Fix failing tests"
+    UI->>RT: task
+    RT->>CX: collect rules/history/repo context
+    CX-->>RT: prompt + tool schemas
+    RT->>LLM: infer
+    LLM-->>RT: tool_call(run_tests)
+    RT->>P: authorize
+    P-->>RT: allow/ask/deny
+    RT->>TL: run tests
+    TL-->>RT: failing output
+    RT->>LLM: observation
+    LLM-->>RT: tool_call(read/edit)
+    RT->>TL: apply patch
+    TL-->>RT: diff
+    RT->>TL: run tests again
+    TL-->>RT: pass
+    RT->>LLM: verification evidence
+    LLM-->>RT: final summary
+    RT-->>UI: response + diff

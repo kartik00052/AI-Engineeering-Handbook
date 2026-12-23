@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant U as User Terminal
+    participant CLI as packages/cli
+    participant Core as packages/core
+    participant G as Gemini API
+    participant T as Tools
+    U->>CLI: Prompt/command
+    CLI->>Core: Request
+    Core->>Core: Build prompt + GEMINI.md + tool defs
+    Core->>G: Generate
+    G-->>Core: Answer or tool request
+    alt tool request
+        Core->>T: Execute (policy/confirmation as applicable)
+        T-->>Core: Result
+        Core->>G: Tool result continuation
+        G-->>Core: Final response
+    end
+    Core-->>CLI: Response
+    CLI-->>U: Render output

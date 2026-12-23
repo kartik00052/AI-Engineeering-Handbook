@@ -1,0 +1,6 @@
+flowchart LR
+    Q[Query] --> S[Score QK^T/sqrt(d)]
+    K[Key] --> S
+    S --> W[Softmax weights]
+    V[Value] --> O[Weighted sum]
+    W --> O

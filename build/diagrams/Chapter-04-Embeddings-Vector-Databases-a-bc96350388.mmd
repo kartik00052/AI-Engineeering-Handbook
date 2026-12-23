@@ -1,0 +1,6 @@
+flowchart LR
+    E[Embedder] --> VS[(Vector Store)]
+    VS --> F[FAISS local index]
+    VS --> C[Chroma local/dev DB]
+    VS --> Q[Qdrant service]
+    VS --> P[Postgres + pgvector]

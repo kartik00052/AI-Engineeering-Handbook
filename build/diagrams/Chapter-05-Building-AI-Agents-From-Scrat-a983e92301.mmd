@@ -1,0 +1,9 @@
+flowchart LR
+    U[User] --> S[Supervisor]
+    S --> P[Planner]
+    S --> C[Coder]
+    S --> T[Tester]
+    C --> S
+    T --> S
+    P --> S
+    S --> R[Result]

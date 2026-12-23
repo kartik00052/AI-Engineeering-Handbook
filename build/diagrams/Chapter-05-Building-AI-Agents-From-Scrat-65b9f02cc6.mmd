@@ -1,0 +1,7 @@
+flowchart TD
+    A[Action] --> B{Success?}
+    B -- yes --> C[Continue]
+    B -- no --> D{Retryable?}
+    D -- yes --> E[Retry with limit/backoff]
+    D -- no --> F[Alternative plan or human]
+    E --> A

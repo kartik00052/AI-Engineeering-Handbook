@@ -1,0 +1,7 @@
+flowchart LR
+    U[User] --> APP[Gemini Product Surface]
+    APP --> CTX[Context/Policy]
+    CTX --> GM[Gemini Model]
+    GM -->|tool needed| T[Tools/Retrieval/Code/Workspace]
+    T --> GM
+    GM --> APP --> U

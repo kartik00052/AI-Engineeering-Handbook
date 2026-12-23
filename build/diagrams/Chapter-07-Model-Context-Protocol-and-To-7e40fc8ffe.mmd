@@ -1,0 +1,7 @@
+flowchart TD
+    D[tools/list] --> S[Tool Schemas]
+    S --> M[Model chooses tool]
+    M --> V[Validate args + permissions]
+    V --> I[tools/call]
+    I --> O[Tool result]
+    O --> M

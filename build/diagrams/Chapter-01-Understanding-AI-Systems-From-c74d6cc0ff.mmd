@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph Client
+      UI[Web/CLI/IDE]
+    end
+    subgraph AppLayer[Application Layer]
+      API[API/Session Service]
+      ORCH[Orchestrator/Agent Runtime]
+      CTX[Context Builder]
+      POL[Auth/Policy/Permissions]
+    end
+    subgraph ModelLayer[Model Layer]
+      LLM[Hosted or Local LLM]
+      EMB[Embedding Model]
+    end
+    subgraph ToolLayer[Tools & Data]
+      FS[Files/Git/Shell]
+      MCP[MCP/External APIs]
+      VDB[Vector Index]
+      SQL[(PostgreSQL)]
+      RDS[(Redis)]
+    end
+    subgraph Ops
+      OBS[Logs/Traces/Metrics/Evals]
+      Q[Queue/Workers]
+    end
+
+    UI --> API --> ORCH
+    ORCH --> CTX
+    ORCH --> POL
+    CTX --> VDB
+    CTX --> SQL
+    ORCH --> LLM
+    ORCH --> EMB
+    ORCH --> FS
+    ORCH --> MCP
+    ORCH --> Q
+    API --> RDS
+    ORCH --> OBS

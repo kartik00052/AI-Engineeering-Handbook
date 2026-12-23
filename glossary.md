@@ -1,0 +1,26 @@
+﻿# Glossary (Core Terms)
+
+- **Agent**: LLM-driven system that can plan, call tools, observe results, and iterate.
+- **Agent loop**: Repeated decide-act-observe cycle until done/stop.
+- **BM25**: Lexical ranking function for keyword search.
+- **Chunking**: Splitting documents/code into retrievable pieces.
+- **Compaction**: Summarizing/reducing session context to fit token limits.
+- **Context window**: Max tokens model can process for input/output.
+- **Embedding**: Numeric vector representing meaning of text/code.
+- **Function calling / tool calling**: Model outputs structured arguments for a tool/function.
+- **Hallucination**: Confident but unsupported/incorrect output.
+- **HITL (Human-in-the-loop)**: Human approval/feedback at critical steps.
+- **Hybrid search**: Combines lexical (BM25) and dense vector retrieval.
+- **JSON-RPC**: JSON protocol for method calls/responses (used by MCP patterns).
+- **KV cache**: Stored attention keys/values reused during decoding.
+- **LangGraph**: Framework for stateful graph-based agent/workflow orchestration.
+- **MCP**: Model Context Protocol; standard for connecting AI hosts to tool/data servers.
+- **Observability**: Logs, metrics, traces used to understand system behavior.
+- **Prompt injection**: Malicious instructions hidden in untrusted input/content.
+- **RAG**: Retrieval-Augmented Generation; retrieve evidence then generate answer.
+- **Reranker**: Model that re-scores retrieved candidates for relevance.
+- **Sandbox**: Restricted execution environment for untrusted code/commands.
+- **SSE**: Server-Sent Events; one-way server-to-client streaming over HTTP.
+- **Token**: Model input/output unit (subword/character/byte piece).
+- **Tool registry**: Catalog of available tools with schemas and handlers.
+- **Vector DB/index**: Storage/index optimized for nearest-vector search.

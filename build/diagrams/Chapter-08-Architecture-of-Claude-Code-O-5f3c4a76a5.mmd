@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant U as User
+    participant CLI as Codex CLI/App
+    participant H as Codex Harness
+    participant API as Responses API/Model
+    participant T as Tools (shell/files/MCP)
+    U->>CLI: Request
+    CLI->>H: New turn (thread)
+    H->>H: Build input (instructions+tools+AGENTS+env+history)
+    H->>API: responses.create (stream)
+    API-->>H: tool call or assistant message
+    loop while tool calls
+        H->>T: Execute tool (sandbox/approval)
+        T-->>H: Tool output
+        H->>API: continue with tool output
+        API-->>H: next action/final
+    end
+    H-->>CLI: Streamed items/events/final message

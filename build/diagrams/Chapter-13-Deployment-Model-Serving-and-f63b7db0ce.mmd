@@ -1,0 +1,14 @@
+flowchart TB
+    U[Users/CLI/UI] --> CDN[HTTPS/LB/API Gateway]
+    CDN --> API[FastAPI Agent API]
+    API --> REDIS[(Redis cache/queue)]
+    API --> PG[(PostgreSQL/RDS)]
+    API --> OBJ[(S3/Object Store)]
+    API --> LLM[Model Serving]
+    LLM --> HOSTED[Hosted LLM API]
+    LLM --> SELF[Self-hosted Ollama/vLLM]
+    API --> W[Workers]
+    W --> REDIS
+    W --> PG
+    OBS[Prometheus/Langfuse/OTel] <-- metrics/traces --> API
+    OBS <---> W

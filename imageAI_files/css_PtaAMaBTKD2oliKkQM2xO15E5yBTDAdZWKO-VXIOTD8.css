@@ -1,0 +1,4 @@
+/* @license GPL-2.0-or-later https://www.drupal.org/licensing/faq */
+.anchor-link{scroll-margin-top:75px;}@media screen and (min-width:980px){.anchor-link{scroll-margin-top:110px;}}
+@media screen and (max-width:979px){.media-gallery{min-height:420px;}}
+.path-taxonomy .msg--unpublished{display:none;}

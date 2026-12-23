@@ -1,0 +1,7 @@
+flowchart LR
+    X[Input] --> F[Forward Pass]
+    F --> Yh[Prediction]
+    Yh --> L[Loss]
+    L --> B[Backprop Gradients]
+    B --> U[Update Weights]
+    U --> F

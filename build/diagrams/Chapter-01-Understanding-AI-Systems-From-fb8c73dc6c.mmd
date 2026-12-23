@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Observe
+    Observe --> Think
+    Think --> Act: tool call
+    Act --> Observe: tool result
+    Think --> Done: final answer
+    Done --> [*]

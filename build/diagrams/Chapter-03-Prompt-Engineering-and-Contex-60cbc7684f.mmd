@@ -1,0 +1,5 @@
+flowchart LR
+    H[Long history] --> T{Over budget?}
+    T -- no --> K[Keep as-is]
+    T -- yes --> S[Summarize/compact old turns]
+    S --> N[New context = summary + recent + key artifacts]

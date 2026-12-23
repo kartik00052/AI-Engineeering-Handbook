@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Host
+    participant Client as MCP Client
+    participant Server as MCP Server
+    Host->>Client: connect/config
+    Client->>Server: initialize
+    Server-->>Client: capabilities + serverInfo
+    Client->>Server: tools/list
+    Server-->>Client: tool schemas
+    Host->>Client: model requested tool X
+    Client->>Server: tools/call(name,args)
+    Server-->>Client: structured result
+    Client-->>Host: observation for model

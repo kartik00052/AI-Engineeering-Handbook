@@ -1,0 +1,6 @@
+flowchart LR
+    Q[Query] --> B[BM25]
+    Q --> D[Dense Vector Search]
+    B --> RRF[RRF Fuse]
+    D --> RRF
+    RRF --> K[Top-K Chunks]

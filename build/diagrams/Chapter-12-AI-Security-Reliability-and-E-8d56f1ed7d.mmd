@@ -1,0 +1,7 @@
+flowchart TD
+    T[Task: issue/bug/failing test] --> S[Sandboxed repo checkout]
+    S --> A[Run agent]
+    A --> P[Patch/diff]
+    P --> V[Run tests/lint/build/security checks]
+    V --> R[Score: pass/fail, steps, cost, time]
+    R --> L[Store trace + artifacts]

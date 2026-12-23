@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant U as User
+    participant A as App
+    participant M as LLM
+    U->>A: Prompt
+    A->>M: Tokenized context
+    loop until stop
+        M-->>A: Next token probabilities
+        A->>A: Select token (temperature/top-p)
+    end
+    A-->>U: Generated response

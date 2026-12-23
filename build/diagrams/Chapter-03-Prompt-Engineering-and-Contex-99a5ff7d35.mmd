@@ -1,0 +1,11 @@
+flowchart TD
+    B[Token Budget] --> S[System/Dev rules]
+    B --> U[Current user task]
+    B --> H[Recent history]
+    B --> R[Retrieved files/docs]
+    B --> O[Reserved output/tool space]
+    S --> C[Final context]
+    U --> C
+    H --> C
+    R --> C
+    O --> C

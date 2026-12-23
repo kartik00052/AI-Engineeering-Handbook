@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant U as User
+    participant A as App
+    participant I as Index
+    participant L as LLM
+    U->>A: Question
+    A->>I: Embed query + retrieve top-k
+    I-->>A: Chunks + metadata
+    A->>A: Build grounded prompt/context
+    A->>L: Question + retrieved evidence
+    L-->>A: Answer (with citations)
+    A-->>U: Response

@@ -1,0 +1,4 @@
+flowchart TD
+    Q[Query vector] --> I[Index]
+    I -->|HNSW/IVF/Flat| C[Candidate vectors]
+    C --> K[Top-K results]

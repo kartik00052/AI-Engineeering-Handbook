@@ -1,0 +1,7 @@
+flowchart TD
+    U[User query] --> RW[Rewrite/expand]
+    RW --> MQ[Multiple queries]
+    MQ --> RET[Retrieve per query]
+    RET --> FUSE[Fuse/dedupe]
+    FUSE --> CMP[Compress to relevant spans]
+    CMP --> LLM[LLM answer]

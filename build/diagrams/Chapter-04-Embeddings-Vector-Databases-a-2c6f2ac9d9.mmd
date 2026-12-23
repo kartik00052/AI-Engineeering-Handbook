@@ -1,0 +1,6 @@
+flowchart LR
+    D[Document/File] --> S[Structural split]
+    S --> R[Recursive size split]
+    R --> O[Overlap window]
+    O --> M[Metadata attach]
+    M --> C[(Chunk store)]

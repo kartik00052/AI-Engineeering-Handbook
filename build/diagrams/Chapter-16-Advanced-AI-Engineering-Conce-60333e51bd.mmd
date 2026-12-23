@@ -1,0 +1,12 @@
+flowchart TD
+    U[Task] --> R[Router]
+    R --> S[Small model: classify/plan]
+    R --> L[Large model: hard reasoning]
+    S --> A[Agent Orchestrator]
+    L --> A
+    A --> T[Tools/MCP/Browser]
+    A --> RG[Hybrid/Agentic/Graph RAG]
+    A --> V[Verifier: tests/schema/policy]
+    V -->|fail| A
+    V -->|pass| O[Output]
+    A --> OBS[Evals/Tracing/Cost]

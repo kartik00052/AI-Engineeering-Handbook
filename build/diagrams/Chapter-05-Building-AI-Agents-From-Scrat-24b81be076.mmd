@@ -1,0 +1,7 @@
+flowchart LR
+    G[Goal] --> P[Plan]
+    P --> T1[Step 1]
+    T1 --> T2[Step 2]
+    T2 --> T3[Step 3]
+    T3 --> V[Verify]
+    V -->|fail| P

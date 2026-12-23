@@ -1,0 +1,27 @@
+{
+  "pdf": "C:\\Users\\karti\\OneDrive\\Documents\\Desktop\\handbook\\AI_Engineering.pdf",
+  "generated_at": "2026-12-23T15:49:15.887920",
+  "included_files_count": 54,
+  "missing_files": [],
+  "diagrams_rendered": 72,
+  "chapters": [
+    "part-01-understanding-ai-systems.md",
+    "part-02-llm-fundamentals.md",
+    "part-03-prompt-context-engineering.md",
+    "part-04-embeddings-vector-rag.md",
+    "part-05-agents-from-scratch.md",
+    "part-06-langchain-langgraph.md",
+    "part-07-mcp-tool-integration.md",
+    "part-08a-product-architecture-evidence-map.md",
+    "part-08-coding-agent-engineering.md",
+    "part-09-chatgpt-like-assistant-architecture.md",
+    "part-10-gemini-gemini-cli-antigravity.md",
+    "part-11-production-backend.md",
+    "part-12-security-reliability-evaluation.md",
+    "part-13-deployment-model-serving.md",
+    "part-14-technology-stack-comparison.md",
+    "part-16-advanced-ai-engineering.md",
+    "part-17-career-interview-prep.md",
+    "glossary.md"
+  ]
+}

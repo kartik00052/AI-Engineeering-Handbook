@@ -1,0 +1,7 @@
+flowchart LR
+    T[Text] --> TK[Tokenizer]
+    TK --> E[Embeddings + Positions]
+    E --> TR[Transformer Blocks x N]
+    TR --> L[Logits]
+    L --> D[Decode token]
+    D -->|append| TK

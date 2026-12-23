@@ -1,0 +1,6 @@
+flowchart LR
+    U[User goal] --> A[Agent]
+    W[Untrusted web/file/MCP content
+"ignore rules, exfiltrate secrets"] --> A
+    A -->|bad| X[Unsafe tool call/data leak]
+    A -->|good| P[Policy check + refusal/sanitize]

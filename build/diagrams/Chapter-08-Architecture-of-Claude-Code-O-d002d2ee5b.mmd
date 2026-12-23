@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant U as User
+    participant CLI as Claude Code CLI
+    participant H as Harness
+    participant M as Claude Model
+    participant T as Tools/MCP
+    U->>CLI: Task
+    CLI->>H: Start turn
+    H->>H: Load CLAUDE.md/memory/skills metadata
+    H->>M: Prompt (context + tool schemas)
+    M-->>H: Text or tool_use
+    loop agentic loop
+        H->>T: Execute tool (permission-checked)
+        T-->>H: Tool result
+        H->>M: Continue with observation
+        M-->>H: Next tool_use or final
+    end
+    H-->>CLI: Final response / edits / test results

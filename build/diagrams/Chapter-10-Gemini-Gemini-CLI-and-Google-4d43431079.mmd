@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> InspectContext
+    InspectContext --> Plan
+    Plan --> ToolCall
+    ToolCall --> ReadResult
+    ReadResult --> Plan: not done
+    ReadResult --> Verify
+    Verify --> Plan: failed
+    Verify --> Summarize: passed
+    Summarize --> [*]

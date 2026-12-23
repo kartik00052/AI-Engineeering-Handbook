@@ -1,0 +1,6 @@
+flowchart TB
+    I[Token Embeddings + Positional Info] --> A[Masked Multi-Head Self-Attention]
+    A --> N1[Add & Norm]
+    N1 --> F[Feed Forward Network]
+    F --> N2[Add & Norm]
+    N2 -->|repeat L layers| O[Linear + Softmax/Logits]

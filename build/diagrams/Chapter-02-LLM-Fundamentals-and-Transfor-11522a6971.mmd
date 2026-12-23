@@ -1,0 +1,4 @@
+flowchart LR
+    D[Huge dataset] --> TR[Training] --> MW[Model Weights]
+    P[Prompt + Context] --> INF[Inference using weights] --> OUT[Tokens/Answer]
+    MW --> INF

@@ -1,0 +1,60 @@
+# Content Inclusion Report
+
+## Included files
+- 00-research-and-plan.md
+- README.md
+- part-15-codepilot-skipped.md
+- part-01-understanding-ai-systems.md
+- part-02-llm-fundamentals.md
+- part-03-prompt-context-engineering.md
+- part-04-embeddings-vector-rag.md
+- part-05-agents-from-scratch.md
+- part-06-langchain-langgraph.md
+- part-07-mcp-tool-integration.md
+- part-08a-product-architecture-evidence-map.md
+- part-08-coding-agent-engineering.md
+- part-09-chatgpt-like-assistant-architecture.md
+- part-10-gemini-gemini-cli-antigravity.md
+- part-11-production-backend.md
+- part-12-security-reliability-evaluation.md
+- part-13-deployment-model-serving.md
+- part-14-technology-stack-comparison.md
+- part-16-advanced-ai-engineering.md
+- part-17-career-interview-prep.md
+- glossary.md
+- code/part-02/tiny_next_token.py
+- code/part-02/self_attention_tiny.py
+- code/part-02/agent_loop_toy.py
+- code/part-03/prompt_templates.py
+- code/part-03/structured_output_pydantic.py
+- code/part-03/tool_call_loop.py
+- code/part-03/context_budget.py
+- code/part-04/rag_from_scratch.py
+- code/part-04/bm25_hybrid_rrf.py
+- code/part-04/codebase_rag.py
+- code/part-04/sample_repo/app.py
+- code/part-04/sample_repo/auth.py
+- code/part-04/sample_repo/db.py
+- code/part-04/sample_repo/utils.py
+- code/part-05/agent_from_scratch.py
+- code/part-05/sample_project_calc.py
+- code/part-05/sample_project_test_calc.py
+- code/part-05/_work_calc/calc.py
+- code/part-05/_work_calc/test_calc.py
+- code/part-06/langgraph_agent.py
+- code/part-07/mcp_stdio_server.py
+- code/part-07/mcp_stdio_client.py
+- code/part-07/mcp_fastapi_server.py
+- code/part-07/test_mcp_fastapi.py
+- code/part-07/agent_uses_mcp.py
+- code/part-11/fastapi_agent_api.py
+- code/part-11/test_fastapi_agent_api.py
+- code/part-12/tool_policy.py
+- code/part-12/eval_agent.py
+- code/part-13/Dockerfile
+- code/part-13/docker-compose.yml
+- code/part-13/github-actions-ci.yml
+- code/part-13/.env.example
+
+## Missing files
+- None

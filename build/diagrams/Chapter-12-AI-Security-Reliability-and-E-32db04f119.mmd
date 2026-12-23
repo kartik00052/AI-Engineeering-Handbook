@@ -1,0 +1,11 @@
+flowchart LR
+    U[User Input] --> APP[Agent App]
+    DOC[Docs/Web/Repo/MCP Data] --> APP
+    APP --> LLM[LLM]
+    LLM --> TOOL[Tool Calls]
+    TOOL --> FS[Files/Shell/Git/DB/APIs]
+    FS --> DATA[(Secrets/Code/Data)]
+    APP --> OUT[Output]
+    style DOC fill:#fff3cd
+    style TOOL fill:#f8d7da
+    style DATA fill:#f8d7da

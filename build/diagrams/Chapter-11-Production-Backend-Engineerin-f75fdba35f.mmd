@@ -1,0 +1,14 @@
+flowchart TB
+    C[Client/UI/CLI] --> G[API Gateway / Rate Limit]
+    G --> A[FastAPI App]
+    A --> AUTH[Auth: OAuth2/JWT/API Key]
+    A --> ORCH[Agent Orchestrator]
+    ORCH --> LLM[LLM Provider / Ollama / vLLM]
+    ORCH --> TOOLS[Tools/MCP]
+    A --> DB[(PostgreSQL)]
+    A --> CACHE[(Redis)]
+    A --> Q[Queue]
+    Q --> W[Celery/Workers]
+    W --> DB
+    W --> OBJ[(S3/File Storage)]
+    A --> OBS[Logs/Traces/Metrics]

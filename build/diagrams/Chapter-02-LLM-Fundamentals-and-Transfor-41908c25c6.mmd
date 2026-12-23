@@ -1,0 +1,8 @@
+flowchart LR
+    X[Input] --> H1[Head 1]
+    X --> H2[Head 2]
+    X --> Hn[Head n]
+    H1 --> C[Concat]
+    H2 --> C
+    Hn --> C
+    C --> P[Linear Projection]

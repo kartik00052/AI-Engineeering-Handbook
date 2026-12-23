@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant App
+    participant LLM
+    participant V as Validator
+    App->>LLM: Prompt + schema/tool def
+    LLM-->>App: JSON / tool_call args
+    App->>V: Parse + validate
+    alt valid
+        V-->>App: typed object
+    else invalid
+        V-->>App: validation errors
+        App->>LLM: repair request with errors
+    end

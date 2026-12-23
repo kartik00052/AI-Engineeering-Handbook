@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant U as User
+    participant Tok as Tokenizer
+    participant Emb as Embedding
+    participant Tr as Transformer
+    participant Dec as Decoder/Sampler
+    U->>Tok: "Fix the bug"
+    Tok->>Emb: token IDs
+    Emb->>Tr: vectors (+ position)
+    Tr->>Dec: logits for next token
+    loop autoregressive
+        Dec->>Tr: append chosen token
+        Tr->>Dec: next logits
+    end
+    Dec-->>U: generated text/tool call

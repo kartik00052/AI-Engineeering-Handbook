@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant U as User
+    participant A as Assistant API
+    participant O as Orchestrator
+    participant M as Model Router
+    participant T as Tools/RAG
+    participant S as Safety
+    U->>A: Text + image/audio/file
+    A->>O: Normalized request
+    O->>S: Input policy check
+    O->>T: Retrieve/file parse/transcribe (as needed)
+    O->>M: Context + tool schemas
+    M-->>O: Response or tool call
+    loop tool calls
+        O->>T: Execute tool
+        T-->>O: Result
+        O->>M: Continue
+    end
+    O->>S: Output policy check
+    O-->>A: Streamed response

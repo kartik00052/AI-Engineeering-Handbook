@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> Plan
+    Plan --> Retrieve
+    Retrieve --> ReadEvidence
+    ReadEvidence --> Enough
+    Enough --> Answer: yes
+    Enough --> RefineQuery: no
+    RefineQuery --> Retrieve
+    Answer --> [*]

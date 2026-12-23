@@ -1,0 +1,20 @@
+flowchart TB
+    U[User in CLI/IDE/UI] --> I[Interface Layer]
+    I --> R[Agent Runtime / Harness]
+    R --> C[Context Builder]
+    C --> M[Model Provider Adapter]
+    M --> LLM[LLM API / Local Model]
+    LLM --> R
+    R -->|tool_call| P[Policy/Permission/Sandbox]
+    P --> T[Tool Runtime]
+    T --> FS[Files/Patch/Search]
+    T --> SH[Shell/Git/Tests]
+    T --> MCP[MCP/External Tools]
+    T --> CI[Code Intelligence/LSP]
+    FS --> O[Observations]
+    SH --> O
+    MCP --> O
+    CI --> O
+    O --> R
+    R --> S[(Session/Memory/Logs)]
+    R --> I

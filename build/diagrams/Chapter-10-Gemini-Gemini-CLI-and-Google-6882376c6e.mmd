@@ -1,0 +1,10 @@
+flowchart TB
+    CLI[CLI/UI] --> LOOP[Agent Loop]
+    LOOP --> CTX[Load GEMINI.md/AGENTS.md + history]
+    LOOP --> MODEL[Gemini API or Ollama adapter]
+    MODEL -->|tool_call| TOOLS[FS/Search/Shell/Test tools]
+    MODEL -->|tool_call| MCP[MCP client]
+    TOOLS --> LOOP
+    MCP --> LOOP
+    LOOP --> POL[Policy/Hooks/Approvals]
+    LOOP --> LOG[Trace/Eval logs]

@@ -1,0 +1,7 @@
+flowchart TD
+    U[User task] --> C[Context: files, AGENTS/CLAUDE rules, history]
+    C --> M[LLM]
+    M -->|tool call| T[Tool: grep/read/edit/shell/git/mcp]
+    T --> O[Observation: output/diff/errors]
+    O --> M
+    M -->|done| R[Final response + patch]

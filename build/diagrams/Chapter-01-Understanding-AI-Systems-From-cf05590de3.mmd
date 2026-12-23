@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant User
+    participant UI as UI/CLI/API
+    participant App as App Backend
+    participant Ctx as Context Builder
+    participant Model as LLM
+    participant Tools as Tools/RAG/DB
+    User->>UI: Input (text/code/image)
+    UI->>App: Request + auth/session
+    App->>Ctx: Build prompt/context
+    Ctx->>Tools: Retrieve memory/docs/code (optional)
+    Tools-->>Ctx: Relevant context
+    Ctx->>Model: Prompt + tool schemas
+    Model-->>App: Text or tool_call
+    alt Tool call
+        App->>Tools: Execute tool
+        Tools-->>App: Observation
+        App->>Model: Continue with observation
+    end
+    App-->>UI: Final response/stream
+    UI-->>User: Output

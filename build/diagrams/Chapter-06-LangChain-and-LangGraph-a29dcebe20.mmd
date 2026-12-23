@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> planner
+    planner --> coder
+    coder --> tester
+    tester --> coder: tests failed
+    tester --> [*]: tests passed / max attempts

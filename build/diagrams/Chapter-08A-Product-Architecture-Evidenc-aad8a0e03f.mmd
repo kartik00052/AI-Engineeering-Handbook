@@ -1,0 +1,10 @@
+flowchart LR
+    U[User Goal] --> H[Agent Harness]
+    H --> C[Context Assembly]
+    C --> M[LLM Inference]
+    M -->|tool call| T[Tools / MCP / Shell / FS / Web]
+    T --> O[Observation]
+    O --> C
+    M -->|final| R[Response / Patch / Report]
+    H --> P[Permissions / Sandbox / Approval]
+    H --> S[Session State / Memory / Compaction]

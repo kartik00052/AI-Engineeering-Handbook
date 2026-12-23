@@ -1,0 +1,12 @@
+flowchart LR
+    U[User/TUI/Web] --> S[Server/Session]
+    S --> C[Context/Instructions/Agent config]
+    C --> M[Model provider]
+    M -->|tool call| TR[Tool Registry + Permission Check]
+    TR --> FS[FS/Search/Patch]
+    TR --> SH[Shell]
+    TR --> LSP[LSP/MCP]
+    FS --> S
+    SH --> S
+    LSP --> S
+    S --> M

@@ -1,0 +1,8 @@
+flowchart TD
+    A[Need to build AI system] --> B{Scope}
+    B -->|Local coding agent| C[Python/TS + Ollama + tool loop + MCP]
+    B -->|Team backend| D[FastAPI + Postgres + Redis + queue + Docker]
+    B -->|Knowledge assistant| E[RAG: BM25+vectors+reranker + evals]
+    C --> F[Add sandbox/permissions/evals]
+    D --> F
+    E --> F

@@ -1,0 +1,9 @@
+flowchart TB
+    S[System: safety/policy] --> P[Prompt Builder]
+    D[Developer: app/task rules] --> P
+    U[User: request/data] --> P
+    H[History/Tool results/Memory] --> P
+    P --> M[LLM]
+    M --> A[Assistant: answer or tool_call]
+    A --> T[Tool execution]
+    T --> P

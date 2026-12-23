@@ -1,0 +1,10 @@
+flowchart TB
+    W[Working memory
+current context] --> A[Agent]
+    E[Episodic memory
+past sessions/events] --> A
+    S[Semantic memory
+facts/docs/rules] --> A
+    P[Persistent store
+files/DB/vector index] --> E
+    P --> S
