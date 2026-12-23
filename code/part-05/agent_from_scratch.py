@@ -46,14 +46,21 @@ class ToolRegistry:
 
 # ---- tools ----
 
+def _safe_path(workdir: str, path: str) -> str:
+    root = os.path.realpath(workdir)
+    full = os.path.realpath(os.path.join(root, path))
+    if os.path.commonpath([root, full]) != root:
+        raise ValueError(f"path outside workspace: {path}")
+    return full
+
 def make_tools(workdir: str):
     reg = ToolRegistry()
     reg.register("read_file", "Read a UTF-8 text file", {
         "type":"object","properties":{"path":{"type":"string"}},"required":["path"]},
-        lambda path: open(os.path.join(workdir, path), "r", encoding="utf-8").read())
+        lambda path: open(_safe_path(workdir, path), "r", encoding="utf-8").read())
     reg.register("write_file", "Write UTF-8 text file", {
         "type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"}},"required":["path","content"]},
-        lambda path, content: (open(os.path.join(workdir, path), "w", encoding="utf-8").write(content), f"wrote {path}")[-1])
+        lambda path, content: (open(_safe_path(workdir, path), "w", encoding="utf-8").write(content), f"wrote {path}")[-1])
     reg.register("run_tests", "Run pytest-like unittest for target file", {
         "type":"object","properties":{"target":{"type":"string"}},"required":["target"]},
         lambda target: _run_tests(workdir, target))
@@ -62,12 +69,14 @@ def make_tools(workdir: str):
     return reg
 
 def _run_tests(workdir, target):
-    # simple deterministic test runner for demo (no pytest dependency)
-    env = {"PYTHONPATH": workdir}
+    # simple deterministic test runner for demo (no pytest dependency); honors target
+    safe = _safe_path(workdir, target)
+    module = os.path.splitext(os.path.basename(safe))[0]
+    env = dict(os.environ, PYTHONPATH=workdir)
     cmd = [sys.executable, "-c",
-           "import importlib, calc; importlib.reload(calc); "
-           "assert calc.add(2,3)==5, f'got {calc.add(2,3)}'; print('PASS')"]
-    p = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True)
+           f"import importlib, {module}; importlib.reload({module}); "
+           f"{module}.test_add(); print('PASS')"]
+    p = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True, env=env)
     return {"returncode": p.returncode, "stdout": p.stdout.strip(), "stderr": p.stderr.strip()}
 
 # ---- fake model (deterministic policy) ----

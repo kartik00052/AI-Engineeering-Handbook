@@ -61,12 +61,13 @@ class VectorIndex:
         scored.sort(key=lambda x: x[0], reverse=True)
         return scored[:k]
 
-def generate_answer(query, results):
-    # Grounded extractive "generation": cite retrieved chunks.
-    if not results:
-        return "I don't know from the indexed documents."
+def generate_answer(query, results, min_score=0.05):
+    # Grounded extractive "generation": abstain on weak evidence, cite retrieved chunks.
+    relevant = [(score, c) for score, c in results if score >= min_score]
+    if not relevant:
+        return "I don't know from the indexed documents (no chunk met the relevance threshold)."
     lines = [f"Answer (grounded): based on retrieved docs for '{query}'."]
-    for score, c in results:
+    for score, c in relevant:
         lines.append(f"- [{c.doc_id} score={score:.3f}] {c.text}")
     return "\n".join(lines)
 

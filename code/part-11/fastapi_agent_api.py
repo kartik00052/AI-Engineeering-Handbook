@@ -1,5 +1,6 @@
 ﻿# fastapi_agent_api.py
-# Minimal production-shaped agent API: auth stub, session, background job, SSE streaming.
+# Single-process demo agent API (in-memory sessions/jobs, dev-key auth, BackgroundTasks).
+# Production: persist in Postgres/Redis, real auth, and durable queue workers (Celery/RQ).
 from fastapi import FastAPI, Header, HTTPException, BackgroundTasks
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel

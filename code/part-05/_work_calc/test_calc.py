@@ -1,5 +1,0 @@
-# sample_project/test_calc.py
-from calc import add
-
-def test_add():
-    assert add(2, 3) == 5

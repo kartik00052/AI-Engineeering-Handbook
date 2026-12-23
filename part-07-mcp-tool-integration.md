@@ -2,6 +2,7 @@
 
 > Evidence labels: **[V] Verified**, **[O] Open-source**, **[D] Documented**, **[I] Inference**.  
 > Runnable demos: `code/part-07/mcp_stdio_server.py`, `mcp_stdio_client.py`, `mcp_fastapi_server.py`, `test_mcp_fastapi.py`, `agent_uses_mcp.py`.
+> **Demo scope caveat:** the local server/client code implements an **MCP-style JSON-RPC subset pinned to `protocolVersion: "2024-11-05"`**, not a spec-complete MCP implementation. It omits `notifications/initialized`, Streamable HTTP `Mcp-Session-Id` handling, OAuth 2.1 authorization, the official `mcp` SDK, sampling/elicitation/roots. Production MCP servers should use the official SDK and a pinned current spec version from https://modelcontextprotocol.io/.
 
 ## 7.1 What is MCP?
 
@@ -47,7 +48,7 @@ flowchart LR
 A coding agent needs Jira issue text. Instead of custom Jira code in the agent, connect a Jira MCP server and call `get_issue`.
 
 ### 9) Python implementation
-See `mcp_stdio_server.py` + `mcp_stdio_client.py` (line-delimited JSON-RPC over stdio).
+See `mcp_stdio_server.py` + `mcp_stdio_client.py` (line-delimited JSON-RPC over stdio; MCP-style simulation subset pinned to `2024-11-05`, not the official SDK).
 
 ### 10) Line-by-line (key)
 - Server exposes `initialize`, `tools/list`, `tools/call`, `resources/list/read`.
@@ -142,7 +143,7 @@ MCP messages are JSON-RPC-style envelopes (`jsonrpc`, `id`, `method`, `params` /
 
 ### Transports (common)
 - **stdio**: local process; simplest for local tools. (Used in demo)
-- **HTTP/SSE or streamable HTTP**: remote/networked servers. (FastAPI demo simulates HTTP JSON-RPC endpoint)
+- **HTTP/SSE or streamable HTTP**: remote/networked servers. (`mcp_fastapi_server.py` simulates a simple HTTP `POST /mcp` JSON-RPC endpoint pinned to `2024-11-05`; it is not a Streamable HTTP MCP server with session management)
 
 ### Local vs remote
 | Local stdio | Remote HTTP |
@@ -214,12 +215,12 @@ They compose: model uses function/tool calling to request an MCP tool; MCP serve
 
 ---
 
-## 7.8 Build Demos (what we built)
+## 7.8 Build Demos (MCP-style JSON-RPC simulations, not spec-complete MCP)
 
-1. **Basic MCP server (stdio)**: `code/part-07/mcp_stdio_server.py`
-2. **Basic MCP client**: `code/part-07/mcp_stdio_client.py`
-3. **FastAPI integration**: `code/part-07/mcp_fastapi_server.py` (`POST /mcp`)
-4. **Agent uses MCP tools**: `code/part-07/agent_uses_mcp.py`
+1. **Basic MCP-style server (stdio)**: `code/part-07/mcp_stdio_server.py`
+2. **Basic stdio JSON-RPC client**: `code/part-07/mcp_stdio_client.py`
+3. **FastAPI integration (MCP-style HTTP JSON-RPC)**: `code/part-07/mcp_fastapi_server.py` (`POST /mcp`, pinned to `2024-11-05`)
+4. **Agent uses discovered tools**: `code/part-07/agent_uses_mcp.py`
 
 Run:
 ```powershell
@@ -249,4 +250,4 @@ python .\handbook\code\part-07\agent_uses_mcp.py
 - Gemini CLI docs: https://geminicli.com/docs/ , https://google-gemini.github.io/gemini-cli/docs/architecture.html [V/D]
 - Antigravity agent/MCP docs: https://antigravity.google/docs/learn/how-agents-work/ , https://antigravity.google/docs/cli/gcli-migration/ [D]
 - OpenCode repo: https://github.com/anomalyco/opencode [O]
-- MCP spec/docs: https://modelcontextprotocol.io/ [V/D]
+- MCP spec/docs (pin the current spec version for production servers): https://modelcontextprotocol.io/ [V/D]

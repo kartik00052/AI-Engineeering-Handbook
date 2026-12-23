@@ -562,9 +562,9 @@ FILE_DESCRIPTIONS = {
     "code/part-03/structured_output_pydantic.py": "Validates LLM-style JSON output using Pydantic schemas and shows validation errors.",
     "code/part-03/tool_call_loop.py": "Demonstrates a function-calling loop with schema validation and tool-result feedback.",
     "code/part-03/context_budget.py": "Prioritizes context sections under a token budget (heuristic estimator).",
-    "code/part-04/rag_from_scratch.py": "End-to-end local RAG: chunking, hash embeddings, cosine retrieval, grounded answer.",
-    "code/part-04/bm25_hybrid_rrf.py": "BM25 lexical retrieval + dense retrieval + Reciprocal Rank Fusion + simple metrics.",
-    "code/part-04/codebase_rag.py": "Codebase retrieval with AST symbol chunks, lexical-ish vector search, symbol search, and incremental reindex.",
+    "code/part-04/rag_from_scratch.py": "End-to-end local RAG: chunking, hashed bag-of-words (lexical, not semantic) retrieval, relevance threshold, cited grounded answer.",
+    "code/part-04/bm25_hybrid_rrf.py": "BM25 lexical retrieval + hashed feature-vector search + Reciprocal Rank Fusion + simple metrics (model-free local stand-in).",
+    "code/part-04/codebase_rag.py": "Codebase retrieval with AST symbol chunks, hashed lexical vector search, symbol search, and incremental reindex.",
     "code/part-04/sample_repo/app.py": "Sample app entrypoint for codebase RAG indexing/login flow.",
     "code/part-04/sample_repo/auth.py": "Sample auth helper for password hashing and validation.",
     "code/part-04/sample_repo/db.py": "Sample in-memory user store.",
@@ -573,11 +573,11 @@ FILE_DESCRIPTIONS = {
     "code/part-05/sample_project_calc.py": "Buggy calculator fixture (add uses subtraction) for agent repair demo.",
     "code/part-05/sample_project_test_calc.py": "Test fixture asserting add(2,3)==5.",
     "code/part-06/langgraph_agent.py": "LangGraph StateGraph with planner/coder/tester nodes, conditional routing, and checkpointing.",
-    "code/part-07/mcp_stdio_server.py": "Minimal MCP-style JSON-RPC stdio server exposing tools/resources.",
+    "code/part-07/mcp_stdio_server.py": "Minimal MCP-style JSON-RPC stdio simulation (subset pinned to 2024-11-05) exposing tools/resources.",
     "code/part-07/mcp_stdio_client.py": "Minimal stdio JSON-RPC client that initializes, lists tools, and calls tools.",
-    "code/part-07/mcp_fastapi_server.py": "FastAPI JSON-RPC endpoint exposing MCP-style methods over HTTP.",
-    "code/part-07/test_mcp_fastapi.py": "Smoke test for FastAPI MCP server using TestClient.",
-    "code/part-07/agent_uses_mcp.py": "Toy agent that discovers MCP tools then selects and invokes them.",
+    "code/part-07/mcp_fastapi_server.py": "FastAPI JSON-RPC simulation exposing MCP-style methods over HTTP POST /mcp (pinned to 2024-11-05; not Streamable HTTP/OAuth/SDK).",
+    "code/part-07/test_mcp_fastapi.py": "Smoke test for the FastAPI MCP-style JSON-RPC simulation using TestClient.",
+    "code/part-07/agent_uses_mcp.py": "Toy agent that discovers tools via JSON-RPC then selects and invokes them.",
     "code/part-11/fastapi_agent_api.py": "Minimal FastAPI agent backend with session chat, SSE streaming, and background job endpoint.",
     "code/part-11/test_fastapi_agent_api.py": "Smoke test for the FastAPI agent API endpoints.",
     "code/part-12/tool_policy.py": "Policy gate for tool execution: allowlist, workspace path checks, command restrictions, approval flags.",
@@ -600,7 +600,31 @@ def explain_block_for_code(path, code):
     funcs = [re.sub(r'def\s+([A-Za-z_0-9]+)\s*\(.*', r'\1', l) for l in lines if l.startswith('def ')]
     classes = [re.sub(r'class\s+([A-Za-z_0-9]+).*', r'\1', l) for l in lines if l.startswith('class ')]
     has_main = any('__main__' in l for l in lines)
+    low = p.lower()
+    is_config = not low.endswith('.py')
+    is_fixture = ('sample_repo' in low or 'sample_project' in low)
     bullets = []
+    if is_config:
+        if low.endswith('dockerfile'):
+            bullets.append('Build recipe: base image, working directory, dependency install, user, exposed port, startup command.')
+            bullets.append('Requires matching requirements.txt and application package to build successfully.')
+        elif low.endswith(('.yml', '.yaml')) and 'github-actions' in low:
+            bullets.append('CI workflow: lint, tests, eval gate, and container build steps.')
+            bullets.append('Requires the referenced requirements.txt and eval/run_evals.py to pass.')
+        elif low.endswith(('.yml', '.yaml')):
+            bullets.append('Compose services, ports, environment, volumes, and dependencies.')
+            bullets.append('Add healthchecks/readiness and secret management before production use.')
+        elif '.env' in low:
+            bullets.append('Runtime environment variables for local development only.')
+            bullets.append('Replace placeholder secrets via a secret manager; never commit real credentials.')
+        return bullets
+    if is_fixture:
+        bullets.append('Small sample/fixture file used by a demo; not a standalone entrypoint.')
+        if classes:
+            bullets.append('Classes: ' + ', '.join(classes))
+        if funcs:
+            bullets.append('Functions: ' + ', '.join(funcs[:14]))
+        return bullets
     if imports:
         bullets.append('Imports/dependencies: ' + ', '.join(imports[:10]) + (' ...' if len(imports)>10 else ''))
     if classes:
@@ -722,7 +746,7 @@ def source_validation_story(included_files, missing_files, diagram_count):
 def build_code_appendix_story():
     flow=[]
     flow.append(Paragraph('Complete Code Appendix (Full Source + Explanations)', styles['Chapter']))
-    flow.append(para('This appendix includes the complete source code for every requested Python implementation and deployment configuration. No code is omitted. Generated/fixture files are labeled.', 'BodyJ'))
+    flow.append(para('This appendix includes the complete source code for every requested Python implementation and deployment configuration. No code is omitted. Fixture files and illustrative deployment templates are labeled.', 'BodyJ'))
     for section, files in CODE_SECTIONS:
         flow.append(Paragraph(section, styles['Section']))
         for rel in files:
@@ -754,10 +778,10 @@ def build_code_appendix_story():
                 flow.append(para('Expected behavior/output: run the script with `python <file>` (or run tests where indicated). Output depends on inputs; demos print intermediate steps/results. See chapter notes for expected sample output.', 'Small'))
             else:
                 flow.append(para('Expected behavior/output: configuration consumed by Docker/Compose/GitHub Actions/runtime environment; validates by successful build/deploy/startup.', 'Small'))
-            if '_work_calc' in rel:
-                flow.append(note_box('This is a generated/patched working-copy artifact from the Part 5 agent demo. It is intentionally included to show the before/after repair result.', WARNBG, 'Generated artifact'))
             if 'sample_repo' in rel or 'sample_project' in rel:
                 flow.append(note_box('This is a sample/fixture file used by a demo; it is intentionally small.', NOTEBG, 'Fixture'))
+            if 'part-13' in rel:
+                flow.append(note_box('Illustrative deployment template: requires the matching requirements.txt, app.main:app, app.worker, and eval/run_evals.py from your project to build and pass CI. Dev-only secrets must be replaced.', WARNBG, 'Template caveat'))
             flow.append(Paragraph('Complete source code (full, untruncated):', styles['CodeMeta']))
             lexer='python'
             low=rel.lower()

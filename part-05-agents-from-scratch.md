@@ -49,7 +49,7 @@ See `code/part-05/agent_from_scratch.py`.
 
 ### 10) Line-by-line explanation (key parts)
 - `AgentState` stores goal, messages, step count, retries, observations.
-- `ToolRegistry` stores schemas and executes tools with arg validation.
+- `ToolRegistry` stores schemas and executes tools with arg validation; `_safe_path()` enforces the workspace root to block `../` traversal, and `_run_tests()` honors the `target` argument.
 - `fake_model()` decides next action from state (stand-in for LLM).
 - `agent_loop()` enforces max steps, approvals, retries, and stop conditions.
 
@@ -290,8 +290,10 @@ stateDiagram-v2
     OBSERVE --> REFLECT
     REFLECT --> SELECT_TOOL
     REFLECT --> DONE
-    ACT --> FAILED: fatal error
+    ACT --> FAILED: repeated tool error / unknown action
     SELECT_TOOL --> FAILED: max steps
+    OBSERVE --> FAILED: max steps
+    REFLECT --> FAILED: max steps
     DONE --> [*]
 ```
 

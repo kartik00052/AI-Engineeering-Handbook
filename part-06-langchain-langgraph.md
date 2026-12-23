@@ -97,7 +97,8 @@ See `code/part-06/langgraph_agent.py` (ran successfully).
 - `planner/coder/tester` return partial state updates.
 - `route_after_test` chooses edge (`coder` or `end`).
 - `StateGraph(State)` builds graph; `add_conditional_edges` adds branch.
-- `compile(checkpointer=MemorySaver())` enables persisted thread state.
+- `compile(checkpointer=MemorySaver())` enables persisted thread state **in-process only**; use a DB/Redis checkpointer in production.
+- **Demo-only caveat:** `tester()` calls `exec(state["code"], ns, ns)` on generated code; run generated code in a sandboxed subprocess/container in production.
 - `app.invoke(..., config={"configurable":{"thread_id":"demo-1"}})` runs.
 
 ### 11) Input/output (actual)

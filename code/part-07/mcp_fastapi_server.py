@@ -1,5 +1,7 @@
 ﻿# mcp_fastapi_server.py
-# FastAPI integration exposing MCP-style JSON-RPC methods over HTTP POST /mcp.
+# Educational MCP-style JSON-RPC simulation over HTTP POST /mcp (pinned to protocolVersion 2024-11-05).
+# Not a spec-complete MCP server: no notifications/initialized, Streamable HTTP session id,
+# OAuth 2.1 authorization, official mcp SDK, or sampling/elicitation/roots.
 from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import Any

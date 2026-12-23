@@ -105,7 +105,7 @@ A job ticket template: same fields every time, different project details.
 ### Diagram
 ```mermaid
 flowchart LR
-    T[Template v3] + V[Variables] + S[Schema/Tools] --> R[Rendered Prompt]
+    T[Template v3] & V[Variables] & S[Schema/Tools] --> R[Rendered Prompt]
     R --> M[Model] --> O[Output]
     O --> E[Eval/Logs]
     E --> T
@@ -347,8 +347,7 @@ A customer slipping fake "manager approved" note into a request form.
 ```mermaid
 flowchart LR
     U[User goal] --> A[Agent]
-    W[Untrusted web/file/MCP content
-"ignore rules, exfiltrate secrets"] --> A
+    W["Untrusted web/file/MCP content<br/>'ignore rules, exfiltrate secrets'"] --> A
     A -->|bad| X[Unsafe tool call/data leak]
     A -->|good| P[Policy check + refusal/sanitize]
 ```
@@ -539,23 +538,27 @@ flowchart LR
 
 ---
 
-## 3.11 Memory Types: Working, Persistent, Episodic, Semantic
+## 3.11 Memory Types: Working, Episodic, Semantic (and Persistent Storage)
 
 ### What is it?
-Different memory layers for different lifetimes and query styles.
+Two distinct axes are often mixed together: **content/cognitive type** (working, episodic, semantic) and **lifetime/scope** (ephemeral session vs cross-session **persistent store**). Persistent storage is not a fourth content type; it is where any of the three can be saved.
 
-| Memory | Lifetime | Stores | Example |
+| Content type | Typical scope | Stores | Example |
 |---|---|---|---|
-| Working | current turn/loop | current goal, last tool output | "Test failed at auth_test.py:42" |
+| Working | current turn/loop (ephemeral) | current goal, last tool output | "Test failed at auth_test.py:42" |
 | Episodic | session/project history | events/experiences | "Yesterday we tried patch X and it failed" |
 | Semantic | long-term knowledge | facts/preferences/rules | "Use pytest; project uses FastAPI" |
-| Persistent | survives process | any stored memory | DB/markdown memory files |
+
+| Storage axis | Lifetime | Example |
+|---|---|---|
+| In-context / ephemeral | current process or session | prompt, scratch state |
+| Persistent store | survives process restart | DB, markdown memory files, vector index |
 
 ### Why / problem solved
 One context window cannot hold everything forever. Memory layers keep useful state.
 
 ### Analogy
-Working memory = sticky note; episodic = diary; semantic = handbook; persistent = filing cabinet.
+Working memory = sticky note; episodic = diary; semantic = handbook; the persistent store is the filing cabinet that can hold all three.
 
 ### Diagram
 ```mermaid
@@ -576,6 +579,7 @@ files/DB/vector index] --> E
 state = {"working": {"last_error": "AssertionError"}}
 episodic = [{"event": "ran pytest", "result": "failed"}]
 semantic = {"test_command": "pytest -q"}
+persistent_store = {"episodic": episodic, "semantic": semantic}
 ```
 
 ### Common mistakes

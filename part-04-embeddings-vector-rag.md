@@ -2,6 +2,7 @@
 
 > Evidence labels: **[V] Verified**, **[O] Open-source**, **[D] Documented**, **[I] Inference**.  
 > Runnable demos (no external model/API): `code/part-04/rag_from_scratch.py`, `code/part-04/bm25_hybrid_rrf.py`, `code/part-04/codebase_rag.py`.
+> Demo scope note: the local demos use deterministic MD5 feature hashing (a lexical hashed bag-of-words), **not** a learned semantic embedding model. Learned embeddings (sentence-transformers, Ollama/OpenAI embedding APIs) are described conceptually and required for true paraphrase/semantic retrieval.
 
 ## Why this matters for AI engineers
 LLMs have limited context and can hallucinate. RAG (Retrieval-Augmented Generation) gives the model relevant external evidence at query time: docs, tickets, or code. Coding agents also need "codebase RAG" patterns (search/index/retrieve) to work on large repos without stuffing every file into the prompt [V/O/D].
@@ -46,10 +47,11 @@ flowchart LR
 ```
 
 ### 8) Real-world example
-Query: "How is password checked?" retrieves `auth.py:validate_user` even if query doesn't contain "hash".
+- Learned semantic embedding model: Query "How is password checked?" can retrieve `auth.py:validate_user` even if the query doesn't contain "hash" or "validate_user".
+- Local demo (`embed()` below, lexical feature hashing): Query "How does the agent loop work?" retrieves the chunk containing "agent loop" by token overlap; it will **not** retrieve a paraphrase with zero shared terms.
 
 ### 9) Python implementation
-See `embed()` in `code/part-04/rag_from_scratch.py` (deterministic hash embedding for local demo).
+See `embed()` in `code/part-04/rag_from_scratch.py` (deterministic signed MD5 feature hashing / hashed bag-of-words for a local, model-free demo; lexical, not semantic).
 
 ```python
 def embed(text: str, dim=256):
@@ -64,8 +66,9 @@ def embed(text: str, dim=256):
 ### 10) Line-by-line explanation
 - Tokenize text into terms.
 - Hash each term to a vector index (feature hashing).
-- Add signed count to that dimension.
+- Add signed count to that dimension (signed hashing reduces collision bias but is still lexical).
 - Normalize vector so cosine is dot product.
+- Limitation: no learned meaning, so synonyms/paraphrases with different tokens get near-zero similarity; production semantic retrieval swaps `embed()` for a versioned embedding model.
 
 ### 11) Input/output
 Input: `"agent loop runs tests"` -> Output: length-256 normalized float vector.
@@ -123,10 +126,10 @@ flowchart TB
 ```
 
 ### 8) Real-world example
-Query `"NullPointerException auth.py line 42"`: sparse/BM25 may win. Query `"where login credentials checked"`: dense may win.
+Query `"NullPointerException auth.py line 42"`: sparse/BM25 may win. With a **learned** dense encoder, `"where login credentials checked"` may win via semantic similarity; with the local hash demo it will not.
 
 ### 9) Python implementation
-`rag_from_scratch.py` uses dense-like hashed vectors; `bm25_hybrid_rrf.py` uses sparse BM25 + dense hash.
+`rag_from_scratch.py` uses a 256-dim signed MD5 feature-hashing (hashed bag-of-words) vector: it is dense in shape (many slots) but lexical in meaning, **not** a learned semantic embedding. `bm25_hybrid_rrf.py` combines sparse BM25 with that same hashed feature vector via RRF. Both are model-free local stand-ins; production hybrid search replaces the hashed vector with a learned dense embedding model.
 
 ### 10) Line-by-line
 BM25 scores term frequency with document-length normalization and IDF.
@@ -383,6 +386,8 @@ xb = np.array([[1,0,0],[0,1,0],[0.9,0.1,0]], dtype='float32')
 index = faiss.IndexFlatL2(3); index.add(xb)
 D,I = index.search(np.array([[1,0,0]], dtype='float32'), k=2)
 print(I, D)
+# Note: IndexFlatL2 returns SQUARED L2 distances (lower is closer), not cosine similarity.
+# For cosine, L2-normalize vectors and use IndexFlatIP (inner product = cosine) or faiss.METRIC_INNER_PRODUCT.
 ```
 
 ```python
@@ -401,8 +406,11 @@ from qdrant_client.models import Distance, VectorParams, PointStruct
 client = QdrantClient(":memory:")
 client.create_collection("docs", vectors_config=VectorParams(size=3, distance=Distance.COSINE))
 client.upsert("docs", [PointStruct(id=1, vector=[1,0,0], payload={"topic":"auth"})])
-print(client.search("docs", query_vector=[0.9,0.1,0], limit=1))
+# qdrant-client >= 1.10: use query_points (client.search is deprecated in newer versions)
+print(client.query_points("docs", query=[0.9,0.1,0], limit=1))
 ```
+
+Pin library versions in your project: FAISS distance semantics and Qdrant client APIs vary across releases.
 
 ```sql
 -- PostgreSQL + pgvector
@@ -796,7 +804,7 @@ Using IDE "Go to definition" + search instead of reading every file.
 5. **Dependency analysis**: imports/call graph hints.
 6. **Symbol search**: exact name lookup.
 7. **Code chunking**: module + symbol chunks with line ranges.
-8. **Code embeddings**: semantic vectors.
+8. **Code embeddings**: learned semantic vectors in production (the local `codebase_rag.py` demo uses hashed lexical vectors as a stand-in).
 9. **Repository indexing**: lexical + vector (+ metadata).
 10. **Relevant file retrieval**: hybrid query.
 11. **Incremental indexing**: reindex changed files only.
@@ -828,7 +836,7 @@ See `code/part-04/codebase_rag.py`.
 - `ingest()` walks `.py` files and indexes embeddings.
 - `search()` ranks by cosine similarity.
 - `symbol_search()` does exact-ish symbol match.
-- `incremental_update()` reindexes changed/deleted files by mtime.
+- `incremental_update()` compares a `(size, mtime_ns, sha256)` file signature to reindex changed/deleted files; a content hash avoids missing same-second edits or clock skew.
 
 ### 11) Input/output
 Query: `"where is password validated during login?"`  

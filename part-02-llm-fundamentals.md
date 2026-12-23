@@ -376,7 +376,7 @@ For each token create Query (Q), Key (K), Value (V). Attention score = similarit
 ### Diagram
 ```mermaid
 flowchart LR
-    Q[Query] --> S[Score QK^T/sqrt(d)]
+    Q[Query] --> S["Score QK^T/sqrt(d)"]
     K[Key] --> S
     S --> W[Softmax weights]
     V[Value] --> O[Weighted sum]
@@ -390,21 +390,32 @@ flowchart LR
 Self-attention means Q,K,V come from the same sequence.
 
 ### Tiny implementation
+Full source: `code/part-02/self_attention_tiny.py` (identical to the snippet below).
 ```python
 # self_attention_tiny.py
 import math
+
 def softmax(xs):
-    m=max(xs); exps=[math.exp(x-m) for x in xs]; s=sum(exps); return [e/s for e in exps]
-# 3 tokens, 2-dim vectors (already projected for demo)
-Q=[[1,0],[0,1],[1,1]]
-K=[[1,0],[0,1],[1,1]]
-V=[[1,0],[0,1],[1,2]]
-scale=math.sqrt(2)
-for i,q in enumerate(Q):
-    scores=[(q[0]*k[0]+q[1]*k[1])/scale for k in K]
-    w=softmax(scores)
-    out=[sum(wj*V[j][d] for j in range(len(V))) for d in range(2)]
-    print("token",i,"weights",[round(x,3) for x in w],"out",[round(x,3) for x in out])
+    m = max(xs)
+    exps = [math.exp(x - m) for x in xs]
+    s = sum(exps)
+    return [e / s for e in exps]
+
+# Toy Q,K,V (already projected) for tokens: ["fix", "the", "bug"]
+Q = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+K = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+V = [[1.0, 0.0], [0.0, 1.0], [1.0, 2.0]]
+labels = ["fix", "the", "bug"]
+scale = math.sqrt(len(Q[0]))
+
+for i, q in enumerate(Q):
+    scores = [sum(q[d] * K[j][d] for d in range(len(q))) / scale for j in range(len(K))]
+    weights = softmax(scores)
+    out = [sum(weights[j] * V[j][d] for j in range(len(V))) for d in range(len(V[0]))]
+    print(labels[i])
+    print("  scores :", [round(x, 4) for x in scores])
+    print("  weights:", [round(x, 4) for x in weights])
+    print("  output :", [round(x, 4) for x in out])
 ```
 
 ### Input/output meaning
@@ -460,7 +471,9 @@ flowchart TB
     A --> N1[Add & Norm]
     N1 --> F[Feed Forward Network]
     F --> N2[Add & Norm]
-    N2 -->|repeat L layers| O[Linear + Softmax/Logits]
+    N2 -->|repeat N-1 more layers| A
+    N2 --> HEAD[Linear head: vocabulary logits]
+    HEAD --> P[Softmax: token probabilities]
 ```
 
 ---
@@ -589,6 +602,8 @@ print(q)
 print(deq)
 ```
 
+Scope note: this is naive symmetric **per-tensor int8** quantization on a toy list. Production quantization distinguishes **weight-only vs weight+activation** quantization and **per-tensor vs per-channel/per-group** scales; real toolchains such as bitsandbytes, GPTQ, AWQ, and GGUF add calibration, outlier handling, and weight packing.
+
 ### Product fit
 - Local serving (Ollama/vLLM ecosystems) commonly uses quantized models [D/I].
 - Proprietary hosted providers may optimize internally; details not public.
@@ -634,27 +649,53 @@ Major speed/memory tradeoff in inference.
 
 | Control | What it does | Low value effect | High value effect |
 |---|---|---|---|
-| Temperature | scales randomness | deterministic/focused | diverse/creative/risky |
+| Temperature | scales logits before softmax | focused; `-> 0` is greedy argmax | diverse/creative/risky |
 | Top-k | sample from k best tokens | safer/narrow | more varied |
 | Top-p (nucleus) | sample from smallest set with cumulative prob p | focused | diverse |
 
 ```python
-# sampling_demo.py
+# sampling_demo.py (temperature + top-k + top-p, with greedy guard)
 import random, math
-logits = {"Paris":2.0, "Lyon":1.0, "Rome":0.2}
-def sample(logits, temperature=1.0):
-    scaled=[(k,v/temperature) for k,v in logits.items()]
-    m=max(v for _,v in scaled)
-    exps=[(k,math.exp(v-m)) for k,v in scaled]
-    s=sum(v for _,v in exps)
-    r=random.random(); cum=0
-    for k,v in exps:
-        cum+=v/s
-        if r<=cum: return k
-print(sample(logits, temperature=0.2))
+
+logits = {"Paris": 2.0, "Lyon": 1.0, "Rome": 0.2}
+
+def softmax(scaled):
+    m = max(scaled.values())
+    exps = {k: math.exp(v - m) for k, v in scaled.items()}
+    s = sum(exps.values())
+    return {k: v / s for k, v in exps.items()}
+
+def sample(logits, temperature=1.0, top_k=None, top_p=None):
+    if temperature <= 0:
+        return max(logits, key=logits.get)
+    scaled = {k: v / temperature for k, v in logits.items()}
+    probs = softmax(scaled)
+    items = sorted(probs.items(), key=lambda kv: kv[1], reverse=True)
+    if top_k is not None:
+        items = items[:top_k]
+    if top_p is not None:
+        cut, cum = [], 0.0
+        for k, p in items:
+            cut.append((k, p))
+            cum += p
+            if cum >= top_p:
+                break
+        items = cut
+    total = sum(p for _, p in items)
+    r, cum = random.random(), 0.0
+    for k, p in items:
+        cum += p / total
+        if r <= cum:
+            return k
+    return items[-1][0]
+
+print("greedy:", sample(logits, temperature=0))
+print("temp=0.2:", sample(logits, temperature=0.2))
+print("top_k=2:", sample(logits, temperature=1.0, top_k=2))
+print("top_p=0.9:", sample(logits, temperature=1.0, top_p=0.9))
 ```
 
-Production tip: use low temperature for tool-calling/code edits; higher for brainstorming.
+Note: `temperature <= 0` is handled as exact greedy argmax (avoiding division by zero). Real APIs may apply top-k/top-p before or after temperature and enforce additional constraints; check your provider's docs. Production tip: use low temperature for tool-calling/code edits; higher for brainstorming.
 
 ---
 
@@ -668,8 +709,8 @@ Too much context -> truncation/cost/latency. Too little -> missing facts.
 
 ### Product relevance
 - Claude Code manages context via compaction, CLAUDE.md, skills loading, subagents [V].
-- Codex includes instructions/tools/history in prompt; context growth managed by harness/thread design [V].
-- Gemini CLI has compression/memory/context systems [V/O].
+- Codex includes instructions/tools/history in the prompt; thread/session continuity and context-window management are part of the harness [V/D].
+- Gemini CLI (and its successor Antigravity CLI for unpaid/Google One users as of June 18th, 2026) has compression/memory/context systems [V/O].
 - OpenCode has compaction/instruction sources/session history [O].
 
 ---

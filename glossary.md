@@ -6,11 +6,11 @@
 - **Chunking**: Splitting documents/code into retrievable pieces.
 - **Compaction**: Summarizing/reducing session context to fit token limits.
 - **Context window**: Max tokens model can process for input/output.
-- **Embedding**: Numeric vector representing meaning of text/code.
+- **Embedding**: Numeric vector representing text/code; learned embeddings encode semantics, while feature hashing encodes lexical term overlap.
 - **Function calling / tool calling**: Model outputs structured arguments for a tool/function.
 - **Hallucination**: Confident but unsupported/incorrect output.
 - **HITL (Human-in-the-loop)**: Human approval/feedback at critical steps.
-- **Hybrid search**: Combines lexical (BM25) and dense vector retrieval.
+- **Hybrid search**: Combines lexical (BM25) and vector retrieval (learned dense embeddings in production; hashed feature vectors in the local demo).
 - **JSON-RPC**: JSON protocol for method calls/responses (used by MCP patterns).
 - **KV cache**: Stored attention keys/values reused during decoding.
 - **LangGraph**: Framework for stateful graph-based agent/workflow orchestration.

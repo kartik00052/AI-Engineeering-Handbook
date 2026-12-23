@@ -1,14 +1,16 @@
 ﻿# Part 8A — Product Architecture Evidence Map (Early Reference)
 
-> This is an evidence map, not a claim of identical internals. Use before deeper Part 8/10 chapters.  
-> Labels: **[V] Verified source**, **[O] Open-source evidence**, **[D] Documented capability**, **[I] Inference**.
+> This is an evidence map, not a claim of identical internals. Use before deeper Part 8/10 chapters.
+> **Editorial note:** Part 8A is an early reference summary; for the detailed, version-pinned product breakdowns see Parts 8 and 10, which supersede any overlapping claims here.
+> **Timeliness note:** Gemini CLI docs state that for unpaid tier and Google One users, Gemini CLI was replaced by Antigravity CLI on June 18th, 2026 (`https://geminicli.com/docs/`, `https://antigravity.google/docs/cli/gcli-migration/`).
+> Labels: **[V] Verified source**, **[O] Open-source evidence**, **[O/secondary] Open-source analysis derived from a pinned commit**, **[D] Documented capability**, **[I] Inference**.
 
 ## 1) Claude Code (Anthropic)
 
 | Area | What is public | Label |
 |---|---|---|
 | Core loop | Gather context -> take action -> verify results; agentic loop powered by models + tools; harness manages tools/context | [V] |
-| Tools | File ops, search, execution, web, code intelligence; tool results feed next step; MCP extends tools | [V] |
+| Tools | File ops, search, execution, web; code intelligence via plugins/MCP; tool results feed next step | [V] |
 | Context | CLAUDE.md, auto memory (MEMORY.md), skills descriptions/full load behavior, subagent isolation, compaction, `/context` | [V] |
 | MCP | MCP servers add tools/resources/prompts; tool search/deferral to reduce context; stdio/http configs | [V] |
 | Extensions | Skills, hooks, subagents, plugins, output styles | [V] |
@@ -50,7 +52,7 @@ Rule: do not map ChatGPT internals to PostgreSQL/Redis/LangGraph/etc. without pr
 | Safety model | Permission rules gate tool actions (`allow/ask/deny` style); OS sandboxing not assumed as built-in security boundary (per analyzed source) | [O] |
 | Unknown | Which exact internals apply to a specific installed version unless version-pinned | Version-dependent |
 
-Sources: https://github.com/anomalyco/opencode , https://opencode.ai/docs/ , https://dpsm.github.io/agent-harness-anatomy/opencode/ , https://valery.tech/ai-engineering/agents/harnesses/opencode-agent-assembly/
+Sources: https://github.com/anomalyco/opencode [O primary], https://opencode.ai/docs/ [D]; version-pinned third-party analyses [O/secondary]: https://dpsm.github.io/agent-harness-anatomy/opencode/ , https://valery.tech/ai-engineering/agents/harnesses/opencode-agent-assembly/
 
 ## 5) Gemini CLI (Google)
 

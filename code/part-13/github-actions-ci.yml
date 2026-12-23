@@ -11,7 +11,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: ruff check .
       - run: pytest -q
-      - run: python eval/run_evals.py
+      - run: python eval/run_evals.py   # provide this regression-gate script in your project
   build:
     needs: test
     runs-on: ubuntu-latest

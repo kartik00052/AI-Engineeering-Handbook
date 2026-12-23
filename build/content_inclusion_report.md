@@ -39,8 +39,6 @@
 - code/part-05/agent_from_scratch.py
 - code/part-05/sample_project_calc.py
 - code/part-05/sample_project_test_calc.py
-- code/part-05/_work_calc/calc.py
-- code/part-05/_work_calc/test_calc.py
 - code/part-06/langgraph_agent.py
 - code/part-07/mcp_stdio_server.py
 - code/part-07/mcp_stdio_client.py

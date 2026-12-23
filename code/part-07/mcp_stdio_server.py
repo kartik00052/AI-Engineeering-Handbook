@@ -1,6 +1,7 @@
 ﻿# mcp_stdio_server.py
 # Minimal MCP-style JSON-RPC server over stdio (line-delimited JSON).
-# Educational demo: implements initialize, tools/list, tools/call, resources/list.
+# Educational demo (MCP-style JSON-RPC subset pinned to 2024-11-05; not the official MCP SDK):
+# implements initialize, tools/list, tools/call, resources/list.
 import sys, json
 
 TOOLS = {

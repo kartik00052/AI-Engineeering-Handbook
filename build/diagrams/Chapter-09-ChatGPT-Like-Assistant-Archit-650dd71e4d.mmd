@@ -6,7 +6,7 @@ flowchart TB
     C --> RAG[Retrieval/Web/File Search]
     C --> MEM[Memory Service]
     O --> MR[Model Router]
-    MR --> LLM[LLM(s): text/vision/reasoning]
+    MR --> LLM["LLM(s): text/vision/reasoning"]
     MR --> MM[Audio/Image/Speech Models]
     O --> T[Tool Orchestrator]
     T --> MCP[MCP/Connectors/APIs]

@@ -283,6 +283,8 @@ print(generate())
 ### What is it?
 A Large Language Model is a deep neural network (usually transformer-based) trained on large text/code corpora to predict/generate tokens.
 
+> Prerequisite note: terms used here (`transformer`, `attention + MLP`, `logits`) are defined step by step in Part 2 (`2.11-2.16`). Treat this section as a high-level map.
+
 ### Why / problem solved
 It generalizes across many language/code tasks with one model: Q&A, summarization, extraction, coding, planning.
 
@@ -448,6 +450,7 @@ An AI assistant is a user-facing system that helps with broad tasks (Q&A, writin
 | Failure mode | Bad answer | Bad answer/retrieval | Bad action/loop/cost/safety risk |
 
 ### Diagram
+Capability spectrum (not a required maturity ladder; pick the simplest form that fits the task):
 ```mermaid
 flowchart LR
     A[Chatbot] --> B[LLM App]

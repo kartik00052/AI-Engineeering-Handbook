@@ -2,6 +2,7 @@
 
 > Evidence labels: **[V] Verified**, **[O] Open-source**, **[D] Documented**, **[I] Inference**.  
 > Demo: `code/part-11/fastapi_agent_api.py` + `test_fastapi_agent_api.py` (passed).
+> **Demo scope caveat:** the demo is a **single-process in-memory illustration**: `SESSIONS`/`JOBS` are dicts (no DB), auth is a hardcoded `x_api_key == "dev-key"` stub, `/chat/stream` is a GET with the message in the query string (real systems should use POST so prompts are not logged in URLs), and long jobs use `BackgroundTasks` + `time.sleep` rather than a durable Redis/Celery queue. §11.1 shows the production architecture (Postgres/Redis/queue/workers) that this demo intentionally simplifies.
 
 ## 11.1 Reference backend architecture
 
@@ -98,11 +99,19 @@ alembic upgrade head
 
 ### Redis rate-limit sketch
 ```python
-# INCR key + EXPIRE window (atomic in Lua/prod helper)
+# Illustrative only: INCR + conditional EXPIRE is not atomic; a crash between
+# INCR and EXPIRE can leave a key with no TTL. Use a Lua script in production.
 def allow(redis, key, limit=60, window=60):
     n = redis.incr(key)
     if n == 1: redis.expire(key, window)
     return n <= limit
+```
+
+Production atomic fixed-window alternative (single Lua round-trip):
+```lua
+local n = redis.call('INCR', KEYS[1])
+if n == 1 then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1])) end
+return n <= tonumber(ARGV[2])
 ```
 
 ## 11.4 Long-running agent tasks (no blocking)

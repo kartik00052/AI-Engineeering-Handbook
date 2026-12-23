@@ -56,15 +56,24 @@ write_file app.py       => allowed but needs approval
 | Model fallbacks | resilience/cost control | primary -> cheaper/smaller/local fallback |
 
 ```python
-# retry sketch
+# retry sketch: bounded exponential backoff with full jitter for transient failures
 import time, random
-def retry(fn, attempts=3):
+
+class TransientError(Exception):
+    pass  # e.g. HTTP 429 / 5xx / timeout mapped by your client
+
+def retry(fn, attempts=3, base=0.5, cap=8.0):
     for i in range(attempts):
-        try: return fn()
-        except TimeoutError:
-            if i == attempts-1: raise
-            time.sleep((2**i) + random.random())
+        try:
+            return fn()
+        except (TimeoutError, TransientError):
+            if i == attempts - 1:
+                raise
+            delay = random.uniform(0, min(cap, base * (2 ** i)))
+            time.sleep(delay)
 ```
+
+Notes: honor `Retry-After` on HTTP 429 when present; only retry **idempotent** calls (or supply an idempotency key); add a circuit breaker and fallback after repeated failures.
 
 ## 12.4 LLM/Agent evaluation
 

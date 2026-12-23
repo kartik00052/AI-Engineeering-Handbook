@@ -104,6 +104,31 @@
 - No metrics (task success, latency, cost).
 - Can’t explain tradeoffs.
 
+## 17.8B Worked interview examples
+
+### Worked RAG eval table (20 queries)
+| Metric | Example result | Interpretation |
+|---|---|---|
+| Recall@5 | 0.85 (17/20) | 3 gold chunks missed by retrieval -> improve chunking/BM25+vector hybrid |
+| Precision@5 | 0.70 | some noisy chunks -> rerank or tighten top-k |
+| MRR | 0.80 | correct chunk usually ranked first |
+| Grounded answer rate | 0.90 | 2/20 answers lacked citations -> enforce `"I don't know"` threshold |
+| Hallucination rate | 0.05 | 1 unsupported claim -> add citation verification |
+
+### Worked agent-failure trace walkthrough
+1. Symptom: agent repeats `read_file` 8 times until max steps.
+2. Inspect trace: observations show same `path` + unchanged state -> no-progress loop.
+3. Root cause: missing repeated `(tool, args)` detection and no tool-result summarization.
+4. Fix: add repeated-action detector, cap `max_steps`, emit state-transition logs, add verification gate before `final`.
+5. Regression: replay the stored trace in a deterministic test.
+
+### Worked system-design outline (coding agent for internal repos)
+- Requirements: fix failing tests on a private repo; approval for writes/shell; audit trail.
+- Architecture: API -> auth/rate limit -> orchestrator -> tool registry -> sandbox workers; Postgres (sessions/jobs/audit), Redis (queue/rate limits), object store (artifacts).
+- Safety: workspace-root path check, command allowlist, least-privilege credentials, HITL approval, prompt-injection isolation.
+- Scaling/bottlenecks: horizontal workers, idempotent jobs, model routing, context compaction, caching embeddings.
+- Observability/evals: per-step spans, tool latency, token/cost, task pass rate on golden bug tasks.
+
 ## 17.9 Final checklist
 - [ ] I can explain LLM inference end-to-end.
 - [ ] I can build a tool-calling loop from scratch.

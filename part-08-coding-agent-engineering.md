@@ -52,7 +52,7 @@ flowchart TB
 ### Verified facts [V]
 - **Agentic loop**: gather context -> take action -> verify results; can iterate and course-correct.
 - **Model + tools + harness**: Claude reasons; tools act; harness manages context/tools.
-- **Built-in tool categories**: file operations, search, execution, web, code intelligence.
+- **Built-in tool categories**: file operations, search, execution, web; code intelligence is provided via plugins/MCP extensions rather than a single core built-in category.
 - **Extensibility**: CLAUDE.md, skills, subagents, hooks, MCP, plugins.
 - **Context management**: CLAUDE.md, auto memory, compaction (`/compact`), `/context`, skill on-demand loading, subagent isolated context.
 - **MCP tool search/deferral**: tool definitions can be deferred to reduce context usage.
@@ -158,7 +158,7 @@ flowchart LR
 - Good source for learning real implementation patterns because code is inspectable.
 - Still cite exact version/paths for strong claims.
 
-Sources: https://github.com/anomalyco/opencode , https://dpsm.github.io/agent-harness-anatomy/opencode/ , https://valery.tech/ai-engineering/agents/harnesses/opencode-agent-assembly/
+Sources: https://github.com/anomalyco/opencode [O primary]; version-pinned third-party code analyses [O/secondary]: https://dpsm.github.io/agent-harness-anatomy/opencode/ , https://valery.tech/ai-engineering/agents/harnesses/opencode-agent-assembly/
 
 ---
 

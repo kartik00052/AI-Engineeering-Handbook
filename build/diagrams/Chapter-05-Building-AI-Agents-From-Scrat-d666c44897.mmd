@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> PLAN
+    PLAN --> SELECT_TOOL
+    SELECT_TOOL --> ACT
+    ACT --> OBSERVE
+    OBSERVE --> SELECT_TOOL
+    OBSERVE --> REFLECT
+    REFLECT --> SELECT_TOOL
+    REFLECT --> DONE
+    ACT --> FAILED: repeated tool error / unknown action
+    SELECT_TOOL --> FAILED: max steps
+    OBSERVE --> FAILED: max steps
+    REFLECT --> FAILED: max steps
+    DONE --> [*]

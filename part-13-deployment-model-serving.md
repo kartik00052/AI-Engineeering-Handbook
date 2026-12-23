@@ -1,6 +1,7 @@
 ﻿# Part 13 — Deployment and Model Serving
 
 > Evidence labels: **[V] Verified**, **[O] Open-source**, **[D] Documented**, **[I] Inference**.
+> **Template caveat:** §13.3-13.6 are illustrative deployment templates, not a standalone runnable project. They reference `requirements.txt`, `app.main:app`, `app.worker`, and `eval/run_evals.py`, which must come from your own application. Dev-only passwords and secrets are placeholders and must be replaced via a secret manager.
 
 ## 13.1 Reference deployment architecture
 
@@ -36,7 +37,7 @@ flowchart TB
 | AWS RDS | Managed PostgreSQL | durable sessions/jobs/evals | DB layer | no backups/migrations plan | multi-AZ, backups, migrations |
 | Model serving | Runtime for LLM inference | expose model to app | Ollama/vLLM/TGI/hosted API | no latency/cost monitoring | batching, quotas, fallbacks |
 
-## 13.3 Dockerfile (example)
+## 13.3 Dockerfile (illustrative example; requires your own `requirements.txt` and `app.main:app`)
 
 ```dockerfile
 # code/part-13/Dockerfile
@@ -72,13 +73,24 @@ services:
     environment:
       POSTGRES_DB: app
       POSTGRES_USER: app
-      POSTGRES_PASSWORD: app
+      POSTGRES_PASSWORD: app   # DEV-ONLY placeholder; use a secret manager in prod
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     volumes: [pgdata:/var/lib/postgresql/data]
   redis:
     image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
   ollama:
     image: ollama/ollama
-    ports: ["11434:11434"]
+    # No host port binding: reach internally at http://ollama:11434.
+    # Publish 11434 only on localhost if you need direct host debugging.
     volumes: [ollama:/root/.ollama]
 volumes: { pgdata: {}, ollama: {} }
 ```
@@ -93,10 +105,10 @@ REDIS_URL=redis://redis:6379/0
 MODEL_PROVIDER=ollama
 OLLAMA_BASE_URL=http://ollama:11434
 OPENAI_API_KEY=           # optional; never commit
-JWT_SECRET=change-me
+JWT_SECRET=change-me           # DEV-ONLY placeholder; generate a strong random secret
 ```
 
-Rules: never commit `.env`; separate dev/stage/prod; rotate secrets.
+Rules: never commit `.env`; separate dev/stage/prod; rotate secrets; use healthchecks or readiness gates instead of bare `depends_on`.
 
 ## 13.6 CI/CD (GitHub Actions)
 
@@ -114,7 +126,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: ruff check .
       - run: pytest -q
-      - run: python eval/run_evals.py   # prompt/agent regression gate
+      - run: python eval/run_evals.py   # prompt/agent regression gate (provide this script in your project)
   build:
     needs: test
     runs-on: ubuntu-latest

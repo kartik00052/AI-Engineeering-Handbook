@@ -2,6 +2,7 @@
 
 > Evidence labels: **[V] Verified source**, **[O] Open-source evidence**, **[D] Documented capability**, **[I] Inference**.  
 > No invented private backend internals.
+> **Timeliness note (checked 2026):** `https://geminicli.com/docs/` states that for unpaid tier and Google One users, Gemini CLI was replaced by Antigravity CLI on June 18th, 2026, and Gemini CLI has not been optimized for Gemini 4 Neon (use Antigravity). Gemini CLI remains useful as an open-source reference architecture; see `https://antigravity.google/docs/cli/gcli-migration/` for migration details.
 
 ## 10.1 Scope and evidence boundary
 

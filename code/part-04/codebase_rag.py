@@ -36,8 +36,14 @@ def extract_chunks(path):
             chunks.append(CodeChunk(path, node.name, kind, start, end, text, mtime))
     return chunks
 
+def file_signature(path):
+    st = os.stat(path)
+    with open(path, 'rb') as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    return (st.st_size, st.st_mtime_ns, digest)
+
 class CodeIndex:
-    def __init__(self): self.items=[]; self.file_mtime={}
+    def __init__(self): self.items=[]; self.file_sig={}
     def ingest(self, root):
         for dirpath, _, files in os.walk(root):
             for fn in files:
@@ -45,11 +51,11 @@ class CodeIndex:
                 path=os.path.join(dirpath, fn)
                 self._index_file(path)
     def _index_file(self, path):
-        mtime=os.path.getmtime(path)
+        sig=file_signature(path)
         self.items=[it for it in self.items if it[0].path!=path]
         for ch in extract_chunks(path):
             self.items.append((ch, embed(ch.text + " " + ch.symbol + " " + ch.path)))
-        self.file_mtime[path]=mtime
+        self.file_sig[path]=sig
     def incremental_update(self, root):
         seen=set()
         changed=[]
@@ -57,13 +63,13 @@ class CodeIndex:
             for fn in files:
                 if not fn.endswith('.py'): continue
                 path=os.path.join(dirpath, fn); seen.add(path)
-                if self.file_mtime.get(path) != os.path.getmtime(path):
+                if self.file_sig.get(path) != file_signature(path):
                     self._index_file(path); changed.append(path)
         # remove deleted
-        for old in list(self.file_mtime):
+        for old in list(self.file_sig):
             if old not in seen:
                 self.items=[it for it in self.items if it[0].path!=old]
-                del self.file_mtime[old]; changed.append(old+" (deleted)")
+                del self.file_sig[old]; changed.append(old+" (deleted)")
         return changed
     def search(self, query, k=3):
         q=embed(query)
